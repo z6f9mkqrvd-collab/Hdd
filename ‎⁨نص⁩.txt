@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آخر رعاة البقر الفايكنج</title>
+    <!-- تضمين مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تضمين خط مناسب للغة العربية -->
+    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* تعريف الأسلوب العام للخلفية والأجواء الغربية */
+        :root {
+            --color-primary: #8B4513; /* بني داكن (جلد) */
+            --color-secondary: #D2B48C; /* تان فاتح (تراب) */
+            --color-text: #F5DEB3; /* أبيض عتيق */
+            --color-dark: #3E2723; /* بني غامق جداً */
+            --color-accent: #B8860B; /* ذهبي عتيق */
+            font-family: 'Changa', sans-serif;
+        }
+
+        body {
+            background-color: var(--color-dark);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            background-image: url('https://placehold.co/1920x1080/3E2723/D2B48C/png?text=Desert+Silhouette');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .game-container {
+            max-width: 90%;
+            width: 768px;
+            background-color: rgba(62, 39, 35, 0.95); /* خلفية شبه شفافة */
+            border: 4px solid var(--color-primary);
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            padding: 2rem;
+            transition: all 0.5s ease-in-out;
+            position: relative;
+        }
+
+        .title-text {
+            color: var(--color-accent);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .action-button {
+            background-color: var(--color-primary);
+            color: var(--color-text);
+            border: 2px solid var(--color-accent);
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .action-button:hover {
+            background-color: var(--color-accent);
+            color: var(--color-dark);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* تصميم صندوق الرسائل المخصص بدلاً من alert() */
+        #messageBox {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            background-color: var(--color-dark);
+            border: 4px solid var(--color-accent);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.7); /* تغطية الشاشة */
+            display: none;
+        }
+
+        .input-text {
+            border: 1px solid var(--color-primary);
+            background-color: var(--color-dark);
+            color: var(--color-text);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+        }
+
+        /* لأسلوب لعبة Quick Draw */
+        #quickDrawArea {
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 2px dashed var(--color-accent);
+            border-radius: 0.5rem;
+        }
+
+        #drawButton {
+            transition: background-color 0.1s;
+        }
+
+    </style>
+</head>
+<body class="selection:bg-yellow-800">
+
+    <!-- صندوق الرسائل المخصص (بديل لـ alert) -->
+    <div id="messageBox" class="flex flex-col gap-4">
+        <p id="messageText" class="text-xl"></p>
+        <button onclick="hideMessage()" class="action-button px-4 py-2 rounded">متابعة</button>
+    </div>
+
+    <div id="gameScreen" class="game-container">
+        
+        <!-- شاشة العنوان/المقدمة -->
+        <div id="titleScreen" class="text-center">
+            <h1 class="text-5xl font-extrabold title-text mb-4">آخر رعاة البقر الفايكنج</h1>
+            <h2 class="text-2xl mb-8">قصة سكايلنت كرنتوس (١٨٩٣ - ...)</h2>
+            <div class="text-lg text-justify leading-relaxed mb-10">
+                سكايلنت كرنتوس، آخر سلالة الفايكنج، رجل بعمر ٣٤ عاماً، وُلِدَ ليقود، لكن محاولاته الأولى كانت فاشلة. بعد خيانة عصابته الأولى "كرنتوس مانز" والهروب إلى تكساس، تبدأ رحلة الانتقام التي ستشعل نار المجازر في الغرب المتوحش.
+            </div>
+            <button onclick="startGame()" class="action-button px-8 py-3 rounded-full shadow-lg hover:scale-105 transform">ابدأ المغامرة</button>
+        </div>
+
+        <!-- شاشة اللعب الرئيسية (سيتم تحديث محتواها عبر JS) -->
+        <div id="mainGame" class="hidden">
+            <h3 id="chapterTitle" class="text-3xl font-bold title-text mb-6 border-b pb-2 border-yellow-900"></h3>
+            
+            <!-- منطقة عرض النص السردي -->
+            <p id="storyText" class="text-xl text-justify mb-8 leading-loose"></p>
+
+            <!-- منطقة زرار التفاعل/الخيارات -->
+            <div id="optionsContainer" class="flex flex-col gap-3">
+                <!-- الأزرار ستُضاف هنا بواسطة JavaScript -->
+            </div>
+
+            <!-- منطقة لعبة Quick Draw -->
+            <div id="quickDrawContainer" class="hidden mt-8 text-center">
+                <p class="text-2xl mb-4 text-red-500 font-bold">مبارزة الإرادات - جون ويلسون</p>
+                <div id="quickDrawArea">
+                    <button id="drawButton" class="action-button px-8 py-4 rounded-lg text-2xl" disabled>انتظر!</button>
+                </div>
+                <p class="mt-2 text-sm">كن سريعاً! أول من يضغط الزر بعد كلمة "إطلق!" يفوز.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // متغيرات اللعبة الأساسية
+        let currentChapter = 0;
+        let isDuelActive = false;
+        let timerId;
+        let duelStartTime;
+
+        // العناصر
+        const titleScreen = document.getElementById('titleScreen');
+        const mainGame = document.getElementById('mainGame');
+        const chapterTitle = document.getElementById('chapterTitle');
+        const storyText = document.getElementById('storyText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const quickDrawContainer = document.getElementById('quickDrawContainer');
+        const drawButton = document.getElementById('drawButton');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        
+        // **********************************************
+        // تعريف الفصول والقصة
+        // **********************************************
+        const chapters = [
+            {
+                title: "الفصل الأول: خيانة كرنتوس مانز (١٨٩٣)",
+                text: "بعد فشل عصابة 'كرنتوس مانز'، يجد سكايلنت نفسه مطارداً. لقد خانه اثنان من أقرب رفاقه طمعاً في المال. يهرب سكايلنت إلى تكساس، حاملاً غضبه وسلاحه.",
+                options: [
+                    { text: "تابع رحلة الهرب", action: () => nextChapter() }
+                ]
+            },
+            {
+                title: "الفصل الثاني: مبارزة جون ويلسون",
+                text: "في تكساس، يعثر سكايلنت على جون ويلسون، أحد الخائنين. المواجهة حتمية. لا يوجد هروب هذه المرة، يجب أن يكون إطلاقه أسرع من صوت الرعد.",
+                options: [
+                    { text: "ابدأ المبارزة", action: () => startDuel() }
+                ]
+            },
+            {
+                title: "الفصل الثالث: صعود عصابة قانق ويست (١٩٠٧)",
+                text: "بعد هروبه الناجح من تكساس، وبحثاً عن الخائن الثاني، يختفي سكايلنت لسنوات. يعود بعمر الأربعين تقريباً مع عصابته الجديدة 'قانق ويست'، وهي قوة لا يستهان بها تنجح في السرقة والقتل لسنوات طويلة.",
+                options: [
+                    { text: "استمر في قيادة العصابة", action: () => nextChapter() },
+                    { text: "ابحث عن العائلة", action: () => { nextChapter(1); } } // انتقال مختلف
+                ]
+            },
+            {
+                title: "الفصل الرابع: الانهيار والهروب (١٩١٨)",
+                text: "في عام ١٩١٨، تعرف الشرطة على مكان 'قانق ويست'. تشتعل مطاردة هائلة في حدود تكساس. ثلاثة من رجال العصابة يرون سكايلنت وهو يتسلل للهروب ويحاولون الإمساك به، لكن سكايلنت يفر كالعادة بعد قتلهم جميعًا. العصابة تتفكك ويهرب سكايلنت بنجاح.",
+                options: [
+                    { text: "ابدأ حياة جديدة", action: () => nextChapter() }
+                ]
+            },
+            {
+                title: "الفصل الخامس: محاولة بناء عائلة",
+                text: "يحاول سكايلنت التخلي عن ماضيه، وينجح في بناء عائلة مع اليزابيلا وابنهما مايكل. يجد سكايلنت أخيراً السلام لبعض الوقت.",
+                options: [
+                    { text: "استمتع بالهدوء", action: () => nextChapter() }
+                ]
+            },
+            {
+                title: "الفصل السادس: ثمن الماضي",
+                text: "يعود سكايلنت إلى منزله ليجد اليزابيلا وابنه مايكل ميتين. على الجثة رسالة من 'الهنترز' (The Hunters): (يا سكايلنت بسرعه سلم نفسك نحن الهنترز سلم نفسك قبل أن تكون التالي). لقد انتهى الهدوء. لقد دفع ثمن ماضيه.",
+                options: [
+                    { text: "الانتقام من الهنترز", action: () => nextChapter() }
+                ]
+            },
+            {
+                title: "الفصل السابع: مجزرة بلو واتر والنهاية المفتوحة",
+                text: "يفتح سكايلنت عصابة جديدة تقود مجزرات مروعة، أبرزها تدمير مدينة بلو واتر. كان الهدف هو لفت انتباه 'الهنترز'. تفشل العصابة مرة أخرى، ويهرب سكايلنت وحيداً ليواجه مستقبله الملطخ بالدماء.",
+                options: [
+                    { text: "النهاية... هل سيتم القبض على سكايلنت؟", action: () => showEnding() }
+                ]
+            },
+        ];
+
+        // **********************************************
+        // دوال اللعبة الرئيسية
+        // **********************************************
+
+        function showMessage(text) {
+            messageText.textContent = text;
+            messageBox.style.display = 'flex';
+        }
+
+        function hideMessage() {
+            messageBox.style.display = 'none';
+        }
+
+        function startGame() {
+            titleScreen.classList.add('hidden');
+            mainGame.classList.remove('hidden');
+            loadChapter(currentChapter);
+        }
+
+        function loadChapter(index) {
+            currentChapter = index;
+            const chapter = chapters[currentChapter];
+            
+            // تحديث محتوى الشاشة
+            chapterTitle.textContent = chapter.title;
+            storyText.textContent = chapter.text;
+            quickDrawContainer.classList.add('hidden'); // إخفاء منطقة المبارزة
+
+            // عرض الخيارات
+            optionsContainer.innerHTML = '';
+            chapter.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.className = 'action-button px-4 py-3 rounded-lg shadow';
+                button.onclick = option.action;
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function nextChapter(offset = 1) {
+            const nextIndex = currentChapter + offset;
+            if (chapters[nextIndex]) {
+                loadChapter(nextIndex);
+            } else {
+                showEnding();
+            }
+        }
+
+        function showEnding() {
+            chapterTitle.textContent = "نهاية القصة: المطارد الأبدي";
+            storyText.textContent = "يمر سكايلنت كرنتوس بأجيال من الدم واليأس، لكن قصته لم تنته بعد. مازال الهنترز يطاردونه، وهو ما زال يطارد انتقامه. مصير آخر سلالة الفايكنج معلق في الغرب المتوحش. شكراً لك على المتابعة.";
+            optionsContainer.innerHTML = `<p class="text-xl font-bold text-center mt-6 text-red-400">انتهى العرض التجريبي.</p>`;
+        }
+
+
+        // **********************************************
+        // ميكانيكية Quick Draw (الفصل الثاني)
+        // **********************************************
+
+        function startDuel() {
+            // إخفاء الخيارات وعرض منطقة المبارزة
+            optionsContainer.classList.add('hidden');
+            quickDrawContainer.classList.remove('hidden');
+
+            drawButton.textContent = "استعد...";
+            drawButton.disabled = true;
+            isDuelActive = true;
+            
+            // تحديد وقت عشوائي بين 1.5 و 4 ثواني
+            const randomTime = Math.random() * 2500 + 1500; 
+
+            // بدء العد التنازلي للمبارزة
+            timerId = setTimeout(() => {
+                // لحظة "إطلق!"
+                drawButton.textContent = "إطلق!";
+                drawButton.classList.remove('bg-gray-500');
+                drawButton.classList.add('bg-red-600', 'animate-pulse');
+                drawButton.disabled = false;
+                duelStartTime = performance.now(); // تسجيل وقت الإطلاق
+            }, randomTime);
+
+            drawButton.onclick = duelAttempt;
+        }
+
+        function duelAttempt() {
+            if (!isDuelActive) return;
+
+            const clickTime = performance.now();
+            clearTimeout(timerId); // إيقاف المؤقت لضمان عدم حدوث إطلاق متأخر
+
+            // فحص إذا كان اللاعب أسرع من "إطلق!" (خطأ)
+            if (drawButton.textContent === "استعد...") {
+                isDuelActive = false;
+                showMessage("خطأ مبكر! لقد أطلقت قبل أن يبدأ جون ويلسون. تخسر المبارزة وتهرب بجروح بالغة.");
+                optionsContainer.classList.remove('hidden');
+                optionsContainer.innerHTML = `<button onclick="nextChapter()" class="action-button px-4 py-3 rounded-lg shadow">الهروب إلى الفصل التالي</button>`;
+                drawButton.classList.remove('bg-red-600', 'animate-pulse');
+                drawButton.textContent = "فشلت";
+                return;
+            }
+
+            // حساب زمن رد الفعل
+            const reactionTime = clickTime - duelStartTime;
+            
+            // سرعة جون ويلسون الافتراضية (مثلاً: 350 مللي ثانية)
+            const opponentTime = 350; 
+
+            isDuelActive = false;
+            drawButton.classList.remove('bg-red-600', 'animate-pulse');
+            drawButton.textContent = "أُطلِق!";
+            
+            let resultMessage;
+            if (reactionTime < opponentTime) {
+                // فوز سكايلنت (اللاعب)
+                resultMessage = `الفوز لسكايلنت! زمن رد فعلك: ${reactionTime.toFixed(0)} مللي ثانية. كان جون أبطأ. لقد انتقمت من الخائن الأول.`;
+            } else {
+                // خسارة سكايلنت (ولكنه يهرب كما في القصة)
+                resultMessage = `لقد كنت بطيئاً! زمن رد فعلك: ${reactionTime.toFixed(0)} مللي ثانية. كان جون ويلسون أسرع، لكن سكايلنت يهرب باللحظة الأخيرة بذكاء ليواجه الخائن الثاني.`;
+            }
+            
+            showMessage(resultMessage);
+            optionsContainer.classList.remove('hidden');
+            optionsContainer.innerHTML = `<button onclick="nextChapter()" class="action-button px-4 py-3 rounded-lg shadow">الاستمرار في الانتقام</button>`;
+        }
+
+        // تهيئة اللعبة عند تحميل الصفحة
+        window.onload = () => {
+             // إضافة مستمع لزر الـ Quick Draw عندما لا يكون فعالاً لتجنب الغش
+            drawButton.addEventListener('click', (e) => {
+                // فحص إذا كان الزر لا يزال معطلاً (استعد...)
+                if(drawButton.textContent === "استعد..." && drawButton.disabled){
+                     // هذا للتعامل مع النقر المبكر جداً (قبل وقت الإطلاق)
+                    e.preventDefault(); 
+                    if(isDuelActive){
+                         isDuelActive = false;
+                        clearTimeout(timerId);
+                        showMessage("خطأ مبكر! لقد أطلقت قبل أن يبدأ جون ويلسون. تخسر المبارزة وتهرب بجروح بالغة.");
+                        optionsContainer.classList.remove('hidden');
+                        optionsContainer.innerHTML = `<button onclick="nextChapter()" class="action-button px-4 py-3 rounded-lg shadow">الهروب إلى الفصل التالي</button>`;
+                        drawButton.textContent = "فشلت";
+                        drawButton.disabled = true; // إعادة تعطيل الزر
+                    }
+                }
+            });
+        };
+        
+    </script>
+</body>
+</html>
+
